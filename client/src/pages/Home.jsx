@@ -1,16 +1,15 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import { CATEGORIES, GESTURES, TOTAL_GESTURES } from "../utils/gestureCatalog";
 
-const gestures = [
-  { emoji: "✋", title: "HELLO" },
-  { emoji: "👍", title: "YES" },
-  { emoji: "👎", title: "NO" },
-  { emoji: "☝️", title: "HELP" },
-  { emoji: "✊", title: "STOP" },
-  { emoji: "✌️", title: "THANK YOU" },
-  { emoji: "🤟", title: "I LOVE YOU" },
-];
+const TYPE_BADGE = { static: "Hold", dynamic: "Move", two: "2 hands" };
 
 const Home = () => {
+  const [category, setCategory] = useState("All");
+
+  const visible = GESTURES.filter((g) => category === "All" || g.category === category);
+
   return (
     <>
       <Navbar />
@@ -34,23 +33,61 @@ const Home = () => {
               through real-time AI-powered hand gesture recognition.
             </p>
 
-            <h2 className="text-4xl font-bold mt-20 mb-12">
-              Supported Gestures
-            </h2>
+            <Link
+              to="/translator"
+              className="inline-block mt-10 px-10 py-4 rounded-full text-xl font-bold bg-gradient-to-r from-cyan-500 to-purple-500 hover:scale-105 transition shadow-2xl"
+            >
+              Start Translating →
+            </Link>
 
-            <div className="grid md:grid-cols-3 gap-8">
-              {gestures.map((gesture, index) => (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16 max-w-4xl mx-auto">
+              {[
+                [`${TOTAL_GESTURES}`, "Gestures"],
+                ["2", "Hands supported"],
+                ["Live", "Voice output"],
+                ["Custom", "Train your own"],
+              ].map(([big, small]) => (
                 <div
-                  key={index}
-                  className="bg-white/10 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-2xl p-10 hover:scale-105 transition duration-300"
+                  key={small}
+                  className="bg-white/10 backdrop-blur-2xl border border-white/20 rounded-3xl p-6"
                 >
-                  <div className="text-7xl mb-4">
-                    {gesture.emoji}
-                  </div>
+                  <div className="text-4xl font-extrabold text-cyan-300">{big}</div>
+                  <div className="text-gray-300 mt-1">{small}</div>
+                </div>
+              ))}
+            </div>
 
-                  <h3 className="text-2xl font-bold">
-                    {gesture.title}
-                  </h3>
+            <h2 className="text-4xl font-bold mt-20 mb-8">Supported Gestures</h2>
+
+            <div className="flex flex-wrap gap-2 justify-center mb-10">
+              {["All", ...CATEGORIES].map((c) => (
+                <button
+                  key={c}
+                  onClick={() => setCategory(c)}
+                  className={`px-4 py-1.5 rounded-full text-sm border transition ${
+                    category === c
+                      ? "bg-cyan-500/30 border-cyan-400/60 text-cyan-200"
+                      : "bg-white/5 border-white/15 text-gray-300 hover:border-cyan-400/40"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              {visible.map((gesture) => (
+                <div
+                  key={gesture.id}
+                  className="relative bg-white/10 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-2xl p-6 hover:scale-105 transition duration-300"
+                >
+                  <span className="absolute top-3 right-3 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200">
+                    {TYPE_BADGE[gesture.type]}
+                  </span>
+                  <div className="text-6xl mb-3 mt-2">{gesture.emoji}</div>
+
+                  <h3 className="text-xl font-bold">{gesture.id}</h3>
+                  <p className="text-sm text-gray-400 mt-2">{gesture.how}</p>
                 </div>
               ))}
             </div>
