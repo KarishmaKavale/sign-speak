@@ -1,4 +1,7 @@
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
+
+const linkClass = ({ isActive }) =>
+  `transition hover:text-cyan-300 ${isActive ? "text-cyan-400 font-semibold" : ""}`;
 
 const Navbar = () => {
   return (
@@ -6,9 +9,15 @@ const Navbar = () => {
       <h1 className="text-2xl font-bold">SignSpeak</h1>
 
       <div className="flex gap-6">
-        <Link to="/">Home</Link>
-        <Link to="/translator">Translator</Link>
-        <Link to="/about">About</Link>
+        <NavLink to="/" end className={linkClass}>
+          Home
+        </NavLink>
+        <NavLink to="/translator" className={linkClass}>
+          Translator
+        </NavLink>
+        <NavLink to="/about" className={linkClass}>
+          About
+        </NavLink>
       </div>
     </nav>
   );

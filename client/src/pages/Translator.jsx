@@ -32,6 +32,7 @@ const customGestureMap = {
   howareyou: "HOW ARE YOU",
   good: "GOOD",
   bad: "BAD",
+  
   fine: "FINE",
   ok: "OK",
 };
