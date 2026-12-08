@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 
 // The camera page pulls in MediaPipe – load it only when somebody opens it.
 const Translator = lazy(() => import("./pages/Translator"));
+const About = lazy(() => import("./pages/About"));
 
 function App() {
   return (
@@ -11,6 +12,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/translator" element={<Translator />} />
+        <Route path="/about" element={<About />} />
       </Routes>
     </Suspense>
   );
