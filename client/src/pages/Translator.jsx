@@ -1,4 +1,5 @@
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import Webcam from "react-webcam";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -7,19 +8,19 @@ import {
   GestureRecognizer,
 } from "@mediapipe/tasks-vision";
 import {
-  FaBackspace,
-  FaCamera,
-  FaCopy,
-  FaEye,
-  FaEyeSlash,
-  FaMicrophoneAlt,
-  FaPlay,
-  FaPlus,
-  FaSearch,
-  FaTrash,
-  FaVolumeMute,
-  FaVolumeUp,
-} from "react-icons/fa";
+  FiCamera,
+  FiCopy,
+  FiCornerUpLeft,
+  FiEye,
+  FiEyeOff,
+  FiMic,
+  FiPlay,
+  FiPlus,
+  FiSearch,
+  FiTrash2,
+  FiVolume2,
+  FiVolumeX,
+} from "react-icons/fi";
 import { speakText, stopSpeaking } from "../utils/speechUtils";
 import { GestureEngine, Stabilizer } from "../utils/gestureEngine";
 import { CustomGestures } from "../utils/customGestures";
@@ -223,10 +224,10 @@ const Translator = () => {
             if (draw) {
               for (const lm of results.landmarks) {
                 ov.du.drawConnectors(lm, GestureRecognizer.HAND_CONNECTIONS, {
-                  color: "#22d3ee",
+                  color: "#d9b97a",
                   lineWidth: 3,
                 });
-                ov.du.drawLandmarks(lm, { color: "#c084fc", lineWidth: 1, radius: 3 });
+                ov.du.drawLandmarks(lm, { color: "#f4f2ee", lineWidth: 1, radius: 3 });
               }
               ov.drawn = true;
             }
@@ -328,58 +329,64 @@ const Translator = () => {
 
   const activeId = GESTURE_BY_ID[gesture] ? gesture : "";
 
+
   return (
     <>
       <Navbar />
 
-      <div className="min-h-screen relative overflow-hidden bg-slate-950 text-white px-6 py-10">
-        {/* Background */}
-        <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500 rounded-full blur-3xl opacity-20"></div>
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500 rounded-full blur-3xl opacity-20"></div>
-
-        <div className="relative z-10 max-w-7xl mx-auto">
+      <main className="backdrop">
+        <div className="container-x pb-8 pt-14">
           {/* Header */}
-          <div className="text-center mb-12">
-            <h1 className="text-6xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
-              SignSpeak Translator
-            </h1>
+          <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+            <div>
+              <p className="eyebrow">Translator</p>
+              <h1 className="display mt-4 text-5xl sm:text-6xl">
+                Sign it. <em className="text-accent">Hear it.</em>
+              </h1>
+              <p className="mt-4 max-w-xl text-muted">
+                Real-time gesture translation across {TOTAL_GESTURES} gestures. Allow camera access,
+                then hold a pose steady.
+              </p>
+            </div>
 
-            <p className="text-gray-300 mt-4 text-xl">
-              AI-powered real-time gesture translation · {TOTAL_GESTURES} gestures
-            </p>
+            <div className="flex items-center gap-2 self-start rounded-full border border-edge bg-panel px-4 py-2 text-sm md:self-auto">
+              <span
+                className={`h-2 w-2 rounded-full ${ready ? "bg-ok" : "animate-pulse bg-accent"}`}
+              />
+              <span className="text-muted">{ready ? "Model ready" : "Loading model…"}</span>
+            </div>
           </div>
 
           {/* Main */}
-          <div className="grid lg:grid-cols-2 gap-10">
+          <div className="grid gap-6 lg:grid-cols-5">
             {/* Camera */}
-            <div className="bg-white/10 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-2xl p-8">
-              <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
-                <div className="flex items-center gap-4">
-                  <FaCamera className="text-3xl text-cyan-400" />
-                  <h2 className="text-3xl font-bold">Live Camera</h2>
-                </div>
+            <section className="card p-5 sm:p-6 lg:col-span-3">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="flex items-center gap-2.5 text-lg font-medium">
+                  <FiCamera className="text-accent" /> Live camera
+                </h2>
 
-                <div className="flex gap-3">
+                <div className="flex gap-2">
                   <button
                     onClick={() => setShowSkeleton((v) => !v)}
-                    className="px-4 py-2 rounded-full bg-white/10 border border-white/20 hover:border-cyan-400/50 transition flex items-center gap-2 text-sm"
+                    className="btn btn-ghost !px-4 !py-2"
                     title="Show / hide hand skeleton"
                   >
-                    {showSkeleton ? <FaEye /> : <FaEyeSlash />}
+                    {showSkeleton ? <FiEye /> : <FiEyeOff />}
                     Skeleton
                   </button>
                   <button
                     onClick={() => setMuted((v) => !v)}
-                    className="px-4 py-2 rounded-full bg-white/10 border border-white/20 hover:border-cyan-400/50 transition flex items-center gap-2 text-sm"
+                    className="btn btn-ghost !px-4 !py-2"
                     title="Mute / unmute voice"
                   >
-                    {muted ? <FaVolumeMute /> : <FaVolumeUp />}
+                    {muted ? <FiVolumeX /> : <FiVolume2 />}
                     {muted ? "Muted" : "Voice on"}
                   </button>
                 </div>
               </div>
 
-              <div className="relative">
+              <div className="relative overflow-hidden rounded-2xl border border-edge bg-black">
                 <Webcam
                   ref={webcamRef}
                   audio={false}
@@ -389,88 +396,87 @@ const Translator = () => {
                   onUserMediaError={() =>
                     setCameraError("Camera unavailable – allow camera access in your browser and reload.")
                   }
-                  className="w-full rounded-3xl border border-white/10"
+                  className="block w-full"
                 />
                 <canvas
                   ref={canvasRef}
-                  className="absolute inset-0 w-full h-full pointer-events-none rounded-3xl"
+                  className="pointer-events-none absolute inset-0 h-full w-full"
                   style={{ transform: "scaleX(-1)" }}
                 />
+
+                {/* live label */}
+                <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full border border-white/10 bg-black/60 px-3 py-1 text-xs text-white/80 backdrop-blur">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${handsSeen > 0 ? "bg-ok" : "bg-faint"}`}
+                  />
+                  {handsSeen === 0 ? "No hands detected" : `${handsSeen} hand${handsSeen > 1 ? "s" : ""} detected`}
+                </div>
               </div>
 
               {cameraError && (
-                <p className="mt-4 text-red-300 bg-red-500/10 border border-red-400/30 rounded-2xl p-4">
+                <p className="mt-4 rounded-xl border border-bad/30 bg-bad/10 p-4 text-sm text-bad">
                   {cameraError}
                 </p>
               )}
+            </section>
 
-              <div className="mt-4 flex justify-between text-sm text-gray-400">
-                <span>
-                  {handsSeen === 0 ? "No hands detected" : `${handsSeen} hand${handsSeen > 1 ? "s" : ""} detected`}
-                </span>
-                <span>{ready ? "Model ready" : "Loading model…"}</span>
-              </div>
-            </div>
-
-            {/* Right */}
-            <div className="flex flex-col gap-8">
+            {/* Right column */}
+            <div className="flex flex-col gap-6 lg:col-span-2">
               {/* Output */}
-              <div className="bg-white/10 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-2xl p-8">
-                <div className="flex items-center gap-4 mb-6">
-                  <FaMicrophoneAlt className="text-3xl text-green-400" />
-                  <h2 className="text-3xl font-bold">Translation Output</h2>
-                </div>
+              <section className="card p-5 sm:p-6">
+                <h2 className="mb-5 flex items-center gap-2.5 text-lg font-medium">
+                  <FiMic className="text-accent" /> Translation
+                </h2>
 
-                <div className="bg-gradient-to-br from-white/10 to-white/5 rounded-3xl p-10 text-center border border-white/10">
-                  <div className="text-6xl mb-2 h-16">{GESTURE_BY_ID[gesture]?.emoji || ""}</div>
-                  <h3 className="text-5xl font-bold">{gesture}</h3>
+                <div className="rounded-2xl border border-edge bg-canvas px-6 py-8 text-center">
+                  <div className="h-14 text-5xl">{GESTURE_BY_ID[gesture]?.emoji || ""}</div>
+                  <h3 className="display mt-2 break-words text-5xl text-fg">{gesture}</h3>
 
-                  <p className="text-gray-300 mt-4">{status}</p>
-                  {SOURCE_LABEL[source] && (
-                    <p className="text-xs text-cyan-300 mt-1">via {SOURCE_LABEL[source]}</p>
-                  )}
+                  <p className="mt-3 text-sm text-muted">{status}</p>
+                  <p className="mt-1 h-4 text-xs text-accent">
+                    {SOURCE_LABEL[source] ? `via ${SOURCE_LABEL[source]}` : ""}
+                  </p>
 
-                  <div className="mt-6">
-                    <div className="flex justify-between text-sm text-gray-400 mb-2">
-                      <span>Confidence</span>
-                      <span>{confidence}%</span>
+                  <div className="mt-6 text-left">
+                    <div className="mb-2 flex justify-between text-xs text-faint">
+                      <span className="uppercase tracking-wider">Confidence</span>
+                      <span className="tabular-nums text-muted">{confidence}%</span>
                     </div>
-
-                    <div className="w-full h-4 bg-gray-700 rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-edge">
                       <div
-                        className="h-full bg-gradient-to-r from-cyan-400 to-purple-500 transition-all duration-500"
+                        className="h-full rounded-full bg-accent transition-all duration-500"
                         style={{ width: `${confidence}%` }}
                       />
                     </div>
                   </div>
                 </div>
-              </div>
+              </section>
 
               {/* Sentence builder */}
-              <div className="bg-white/10 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-2xl p-8">
-                <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
-                  <h2 className="text-3xl font-bold">Sentence</h2>
-                  <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+              <section className="card p-5 sm:p-6">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-lg font-medium">Sentence</h2>
+                  <label className="flex cursor-pointer items-center gap-2 text-xs text-muted">
                     <input
                       type="checkbox"
                       checked={autoAdd}
                       onChange={(e) => setAutoAdd(e.target.checked)}
-                      className="accent-cyan-400"
+                      className="h-4 w-4 accent-[#d9b97a]"
                     />
-                    Auto-add recognized gestures
+                    Auto-add recognised gestures
                   </label>
                 </div>
 
-                <div className="min-h-20 rounded-2xl bg-slate-900/60 border border-white/10 p-4 flex flex-wrap gap-2 items-start">
+                <div className="flex min-h-24 flex-wrap items-start gap-2 rounded-2xl border border-edge bg-canvas p-4">
                   {sentence.length === 0 ? (
-                    <span className="text-gray-500">
-                      Recognized gestures will build a sentence here…
+                    <span className="text-sm text-faint">
+                      Recognised gestures will build a sentence here…
                     </span>
                   ) : (
                     sentence.map((w, i) => (
                       <span
                         key={i}
-                        className="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-200 font-semibold"
+                        className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-sm font-medium text-accent-soft"
                       >
                         {w}
                       </span>
@@ -478,132 +484,112 @@ const Translator = () => {
                   )}
                 </div>
 
-                <div className="flex gap-3 mt-4 flex-wrap">
-                  <button
-                    onClick={speakSentence}
-                    disabled={sentence.length === 0}
-                    className="px-5 py-2 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 font-semibold flex items-center gap-2 disabled:opacity-40"
-                  >
-                    <FaPlay /> Speak
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button onClick={speakSentence} disabled={sentence.length === 0} className="btn btn-primary !px-4">
+                    <FiPlay /> Speak
                   </button>
                   <button
                     onClick={() => setSentence((s) => s.slice(0, -1))}
                     disabled={sentence.length === 0}
-                    className="px-5 py-2 rounded-full bg-white/10 border border-white/20 flex items-center gap-2 disabled:opacity-40"
+                    className="btn btn-ghost !px-4"
                   >
-                    <FaBackspace /> Undo
+                    <FiCornerUpLeft /> Undo
                   </button>
-                  <button
-                    onClick={copySentence}
-                    disabled={sentence.length === 0}
-                    className="px-5 py-2 rounded-full bg-white/10 border border-white/20 flex items-center gap-2 disabled:opacity-40"
-                  >
-                    <FaCopy /> Copy
+                  <button onClick={copySentence} disabled={sentence.length === 0} className="btn btn-ghost !px-4">
+                    <FiCopy /> Copy
                   </button>
                   <button
                     onClick={() => setSentence([])}
                     disabled={sentence.length === 0}
-                    className="px-5 py-2 rounded-full bg-white/10 border border-white/20 flex items-center gap-2 disabled:opacity-40"
+                    className="btn btn-ghost !px-4"
                   >
-                    <FaTrash /> Clear
+                    <FiTrash2 /> Clear
                   </button>
                 </div>
-              </div>
+              </section>
             </div>
           </div>
 
           {/* Gesture library */}
-          <div className="mt-10 bg-white/10 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-2xl p-8">
-            <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
+          <section className="card mt-6 p-5 sm:p-8">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 className="text-3xl font-bold">Supported Gestures</h2>
-                <p className="text-gray-300 mt-2">
+                <p className="eyebrow">Library</p>
+                <h2 className="display mt-3 text-4xl">Supported gestures</h2>
+                <p className="mt-2 text-sm text-muted">
                   Tap a card to hear the word. The one you are making lights up.
                 </p>
               </div>
-
-              <div className="px-4 py-2 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 font-semibold">
-                {TOTAL_GESTURES} Gestures
-              </div>
+              <span className="rounded-full border border-edge px-4 py-1.5 text-sm text-muted">
+                {TOTAL_GESTURES} gestures
+              </span>
             </div>
 
-            <div className="relative mb-5">
-              <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+            <div className="relative mb-4">
+              <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-faint" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search gestures (e.g. water, thumb, pinky)…"
-                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-900/60 border border-white/10 focus:border-cyan-400/60 outline-none"
+                className="input !pl-11"
               />
             </div>
 
-            <div className="flex flex-wrap gap-2 mb-8">
+            <div className="mb-7 flex flex-wrap gap-2">
               {["All", ...CATEGORIES].map((c) => (
-                <button
-                  key={c}
-                  onClick={() => setCategory(c)}
-                  className={`px-4 py-1.5 rounded-full text-sm border transition ${
-                    category === c
-                      ? "bg-cyan-500/30 border-cyan-400/60 text-cyan-200"
-                      : "bg-white/5 border-white/15 text-gray-300 hover:border-cyan-400/40"
-                  }`}
-                >
+                <button key={c} onClick={() => setCategory(c)} data-active={category === c} className="chip">
                   {c}
                 </button>
               ))}
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
               {visibleGestures.map((g) => (
                 <button
                   key={g.id}
                   onClick={() => speakText(g.id)}
-                  className={`group relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/10 to-white/5 border p-5 text-center hover:scale-105 transition-all duration-300 shadow-xl ${
+                  className={`relative rounded-2xl border p-5 text-center transition duration-300 hover:-translate-y-0.5 ${
                     activeId === g.id
-                      ? "border-cyan-400 ring-2 ring-cyan-400/60 scale-105"
-                      : "border-white/10 hover:border-cyan-400/40"
+                      ? "border-accent bg-accent/10 shadow-[0_0_0_1px_var(--color-accent)]"
+                      : "border-edge bg-canvas hover:border-accent/40 hover:bg-raised"
                   }`}
                 >
-                  <span className="absolute top-3 right-3 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200">
+                  <span className="absolute right-3 top-3 rounded-full border border-edge px-2 py-0.5 text-[10px] uppercase tracking-wider text-faint">
                     {TYPE_BADGE[g.type]}
                   </span>
-                  <div className="text-5xl mb-3 mt-2">{g.emoji}</div>
-                  <h3 className="text-lg font-bold">{g.id}</h3>
-                  <p className="text-xs text-gray-400 mt-2 leading-5">{g.how}</p>
-                  <div className="mt-3 h-1 w-12 mx-auto rounded-full bg-gradient-to-r from-cyan-400 to-purple-400"></div>
+                  <div className="mt-3 text-4xl">{g.emoji}</div>
+                  <h3 className="mt-4 text-sm font-medium">{g.id}</h3>
+                  <p className="mt-1.5 text-xs leading-5 text-muted">{g.how}</p>
                 </button>
               ))}
               {visibleGestures.length === 0 && (
-                <p className="col-span-full text-center text-gray-400 py-10">
-                  No gestures match your search.
-                </p>
+                <p className="col-span-full py-10 text-center text-muted">No gestures match your search.</p>
               )}
             </div>
 
-            <div className="mt-8 rounded-2xl bg-gradient-to-r from-cyan-500/10 to-purple-500/10 border border-white/10 p-5 text-center">
-              <p className="text-gray-300">
-                Show your hand clearly, well lit, about an arm’s length from the camera.
-                Hold still for a moment – or move, for wave / circle gestures.
-              </p>
-            </div>
-          </div>
+            <p className="mt-7 rounded-xl border border-edge bg-canvas p-4 text-center text-sm text-muted">
+              Show your hand clearly, well lit, about an arm’s length from the camera. Hold still for a
+              moment – or move, for wave / circle gestures.
+            </p>
+          </section>
 
           {/* Custom gesture trainer */}
-          <div className="mt-10 bg-white/10 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-2xl p-8">
-            <h2 className="text-3xl font-bold">Teach SignSpeak Your Own Gesture</h2>
-            <p className="text-gray-300 mt-2 max-w-3xl">
-              Hand shapes differ from person to person. Record 30 quick samples of any pose and
-              give it a word. Use the same name as a built-in gesture to calibrate it to your hand,
-              or invent a brand-new one. Everything is stored only in your browser.
+          <section className="card mt-6 p-5 sm:p-8">
+            <p className="eyebrow">Personalise</p>
+            <h2 className="display mt-3 text-4xl">Teach SignSpeak your own gesture</h2>
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-muted">
+              Hand shapes differ from person to person. Record 30 quick samples of any pose and give it
+              a word. Use the same name as a built-in gesture to calibrate it to your hand, or invent a
+              brand-new one. Everything is stored only in your browser.
             </p>
 
-            <div className="flex flex-wrap gap-3 mt-6">
+            <div className="mt-6 flex flex-wrap gap-3">
               <input
                 list="gesture-names"
                 value={customName}
                 onChange={(e) => setCustomName(e.target.value)}
                 placeholder="Word for this gesture, e.g. MEDICINE"
-                className="flex-1 min-w-64 px-4 py-3 rounded-2xl bg-slate-900/60 border border-white/10 focus:border-cyan-400/60 outline-none"
+                className="input min-w-64 flex-1"
               />
               <datalist id="gesture-names">
                 {GESTURES.map((g) => (
@@ -614,49 +600,49 @@ const Translator = () => {
               <button
                 onClick={startRecording}
                 disabled={!customName.trim() || !ready || !!recording}
-                className="px-6 py-3 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 font-semibold flex items-center gap-2 disabled:opacity-40"
+                className="btn btn-primary btn-lg"
               >
-                <FaPlus /> {recording ? `Recording ${recording}…` : "Record 30 samples"}
+                <FiPlus /> {recording ? `Recording ${recording}…` : "Record 30 samples"}
               </button>
             </div>
 
-            <p className="text-sm text-gray-400 mt-3">
+            <p className="mt-3 text-xs text-faint">
               Tip: hold the pose in front of the camera and tilt it slightly while recording.
             </p>
 
             {customList.length > 0 && (
-              <div className="mt-6">
-                <div className="flex flex-wrap gap-3">
+              <div className="mt-6 border-t border-edge pt-6">
+                <div className="flex flex-wrap gap-2">
                   {customList.map((c) => (
                     <span
                       key={c.label}
-                      className="px-4 py-2 rounded-full bg-purple-500/20 border border-purple-400/30 flex items-center gap-3"
+                      className="flex items-center gap-3 rounded-full border border-edge bg-canvas py-1.5 pl-4 pr-2"
                     >
-                      <span className="font-semibold">{c.label}</span>
-                      <span className="text-xs text-purple-200">{c.count} samples</span>
+                      <span className="text-sm font-medium">{c.label}</span>
+                      <span className="text-xs text-faint">{c.count} samples</span>
                       <button
                         onClick={() => deleteCustom(c.label)}
-                        className="text-purple-200 hover:text-white"
+                        className="grid h-7 w-7 place-items-center rounded-full text-muted transition hover:bg-raised hover:text-fg"
                         aria-label={`Delete ${c.label}`}
                       >
-                        <FaTrash />
+                        <FiTrash2 className="h-3.5 w-3.5" />
                       </button>
                     </span>
                   ))}
                 </div>
-                <button onClick={clearCustom} className="mt-4 text-sm text-gray-400 underline">
+                <button
+                  onClick={clearCustom}
+                  className="mt-4 text-xs text-faint underline-offset-4 transition hover:text-fg hover:underline"
+                >
                   Remove all custom gestures
                 </button>
               </div>
             )}
-          </div>
-
-          {/* Footer */}
-          <div className="text-center mt-14">
-            <p className="text-2xl font-semibold text-gray-300">💙 Giving gestures a voice</p>
-          </div>
+          </section>
         </div>
-      </div>
+      </main>
+
+      <Footer />
     </>
   );
 };

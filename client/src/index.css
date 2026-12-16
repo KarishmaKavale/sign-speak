@@ -1,1 +1,202 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+
+  --color-canvas: #09090b;
+  --color-panel: #111114;
+  --color-raised: #18181c;
+  --color-edge: #26262d;
+  --color-fg: #f4f2ee;
+  --color-muted: #a1a1aa;
+  --color-faint: #71717a;
+  --color-accent: #d9b97a;
+  --color-accent-soft: #ecdcb6;
+  --color-ok: #6ee7b7;
+  --color-bad: #fca5a5;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* page backdrop: soft warm glow + faint grid that fades out */
+  .backdrop {
+    position: relative;
+    isolation: isolate;
+  }
+  .backdrop::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 720px;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 50% at 50% 0%, rgb(217 185 122 / 0.13), transparent 70%),
+      linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px) 0 0 / 64px 64px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  }
+
+  .container-x {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  .card {
+    background: var(--color-panel);
+    border: 1px solid var(--color-edge);
+    border-radius: 1.25rem;
+  }
+
+  .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--color-accent);
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.65rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s, opacity 0.2s;
+    white-space: nowrap;
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--color-accent);
+    color: #1a1407;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-accent-soft);
+    transform: translateY(-1px);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-fg);
+    border: 1px solid var(--color-edge);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-raised);
+    border-color: #3a3a44;
+  }
+  .btn-lg {
+    padding: 0.85rem 1.6rem;
+    font-size: 0.95rem;
+  }
+
+  .chip {
+    border-radius: 999px;
+    border: 1px solid var(--color-edge);
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    transition: all 0.2s;
+  }
+  .chip:hover {
+    color: var(--color-fg);
+    border-color: #3a3a44;
+  }
+  .chip[data-active="true"] {
+    color: #1a1407;
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .input {
+    width: 100%;
+    background: var(--color-canvas);
+    border: 1px solid var(--color-edge);
+    border-radius: 0.85rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    color: var(--color-fg);
+    transition: border-color 0.2s;
+  }
+  .input::placeholder {
+    color: var(--color-faint);
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.rise-2 {
+  animation-delay: 0.08s;
+}
+.rise-3 {
+  animation-delay: 0.16s;
+}
+.rise-4 {
+  animation-delay: 0.24s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rise {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
